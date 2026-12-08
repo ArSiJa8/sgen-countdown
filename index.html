@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>December 24</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+      background-color: #0f0f0f;
+    }
+
+    .bg-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-placeholder {
+      position: absolute;
+      inset: -20px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px);
+      background-image: url('data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABwBACdASogABQAPu1oqk4ppiQiMAgBMB2JZWVuV5kSH6QzCojUXs+vvidCAAD+7zh58vqAL0lRu/6KdTbUkpxSDLhD12tX6kbxvIbKCFCk3wAA');
+    }
+
+    .bg-fast,
+    .bg-hq {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transition: opacity 0.6s ease-out;
+    }
+
+    .bg-fast.loaded,
+    .bg-hq.loaded {
+      opacity: 1;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.7));
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .countdown {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: clamp(1rem, 3.5vw, 3rem);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      text-align: center;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .time-unit {
+      width: clamp(4.5rem, 11vw, 9.5rem);
+      flex: 0 0 auto;
+    }
+
+    .time-unit--ms {
+      width: clamp(6.5rem, 15vw, 13.5rem);
+    }
+
+    .time-unit span {
+      display: block;
+      font-size: clamp(2.5rem, 7.5vw, 6.5rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .time-unit small {
+      display: block;
+      margin-top: 0.45rem;
+      font-size: clamp(0.65rem, 1.1vw, 0.9rem);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-wrapper" id="bg-wrapper">
+    <div class="bg-placeholder"></div>
+    <img
+      class="bg-fast"
+      src="bg-desktop.webp"
+      srcset="bg-mobile.webp 800w, bg-desktop.webp 1024w"
+      sizes="100vw"
+      alt=""
+      decoding="async"
+      fetchpriority="low"
+    >
+    <div class="bg-overlay"></div>
+  </div>
+
+  <main>
+    <div class="countdown" id="countdown" aria-live="off">
+      <div class="time-unit"><span id="days">00</span><small>Days</small></div>
+      <div class="time-unit"><span id="hours">00</span><small>Hrs</small></div>
+      <div class="time-unit"><span id="minutes">00</span><small>Min</small></div>
+      <div class="time-unit"><span id="seconds">00</span><small>Sec</small></div>
+      <div class="time-unit time-unit--ms"><span id="ms">000</span><small>Ms</small></div>
+    </div>
+  </main>
+
+  <script>
+    const bgFast = document.querySelector(".bg-fast");
+    if (bgFast.complete) {
+      bgFast.classList.add("loaded");
+    } else {
+      bgFast.addEventListener("load", () => bgFast.classList.add("loaded"), { once: true });
+    }
+
+    // Load high-quality image only after the browser has finished loading
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const bgHq = document.createElement("img");
+        bgHq.className = "bg-hq";
+        bgHq.src = "bg-desktop-hq.webp";
+        bgHq.srcset = "bg-mobile-hq.webp 800w, bg-desktop-hq.webp 1024w";
+        bgHq.sizes = "100vw";
+        bgHq.alt = "";
+        bgHq.decoding = "async";
+        bgHq.addEventListener("load", () => bgHq.classList.add("loaded"), { once: true });
+
+        const wrapper = document.getElementById("bg-wrapper");
+        wrapper.insertBefore(bgHq, wrapper.querySelector(".bg-overlay"));
+      }, 0);
+    }, { once: true });
+
+    const now = new Date();
+    let target = new Date(now.getFullYear(), 11, 24, 0, 0, 0, 0);
+    if (now >= target) {
+      target = new Date(now.getFullYear() + 1, 11, 24, 0, 0, 0, 0);
+    }
+    const targetTime = target.getTime();
+
+    const els = {
+      d: document.getElementById("days"),
+      h: document.getElementById("hours"),
+      m: document.getElementById("minutes"),
+      s: document.getElementById("seconds"),
+      ms: document.getElementById("ms")
+    };
+
+    function tick() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        els.d.textContent = "00";
+        els.h.textContent = "00";
+        els.m.textContent = "00";
+        els.s.textContent = "00";
+        els.ms.textContent = "000";
+        return;
+      }
+
+      els.d.textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      els.h.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      els.m.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      els.s.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      els.ms.textContent = String(diff % 1000).padStart(3, "0");
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
